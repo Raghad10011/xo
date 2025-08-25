@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Let's Play XO</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: 'Segoe UI', sans-serif;}
+    
+    #start-screen {
+      background: url('https://i.imgur.com/oPWiNLC.jpeg') no-repeat center center;
+      background-size: cover;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding-bottom: 60px;}
+
+    .start-button {
+      padding: 18px 50px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #000;
+      background-color: #A8E6E6;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(168, 230, 230, 0.6);
+      animation: pulse 1.5s infinite;
+      transition: transform 0.3s ease;}
+    .start-button:hover {
+      transform: scale(1.1);}
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 15px rgba(168, 230, 230, 0.6); }
+      50%      { box-shadow: 0 0 25px rgba(168, 230, 230, 1); }}
+    #game-screen {
+      display: none;
+      height: 100%;
+      background: url('https://i.imgur.com/dsX5pwH.jpeg') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;}
+    
+    .play-area {
+      background-color: rgba(0, 0, 0, 0.75);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.4);
+      text-align: center;}
+    
+    h1 {
+      margin-bottom: 20px;
+      font-size: 32px;
+      color: #A8E6E6;
+      text-shadow: 0 0 10px #A8E6E6;}
+    
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      gap: 15px;
+      justify-content: center;
+      margin-bottom: 20px;}
+    
+    .cell {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, #a8e6e6, #87d2d2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      font-weight: bold;
+      color: #000;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0, 255, 255, 0.4);
+      user-select: none;
+      transition: background-color 0.3s ease;}
+    
+    .cell:hover {
+      background-color: #7bdede;}
+    .restart {
+      padding: 10px 30px;
+      font-size: 18px;
+      cursor: pointer;
+      background-color: #00BFFF;
+      border: none;
+      color: #fff;
+      border-radius: 10px;
+      box-shadow: 0 0 12px #00BFFF;}
+    
+    .restart:hover {
+      background-color: #009acd;}
+    
+    .status {
+      margin-bottom: 15px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #fff;}
+    
+  </style>
+</head>
+<body>
+  <div id="start-screen">
+    <button class="start-button" onclick="startGameScreen()">Let's Go</button>
+  </div>
+  <div id="game-screen">
+    <div class="play-area">
+      <h1>XO Challenge</h1>
+      <div class="status" id="status">🎮 It's X's turn</div>
+      <div class="board" id="board"></div>
+      <button class="restart" onclick="startGame()">🔁 Play Again</button>    </div> </div>
+  <script>
+    const startScreen = document.getElementById('start-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const board = document.getElementById('board');
+    const statusText = document.getElementById('status');
+
+    let currentPlayer = 'X';
+    let gameActive = true;
+
+    function startGameScreen() {
+      startScreen.style.display = 'none';
+      gameScreen.style.display = 'flex';
+      startGame();}
+    
+    function startGame() {
+      board.innerHTML = '';
+      currentPlayer = 'X';
+      gameActive = true;
+      statusText.textContent = `🎮 It's ${currentPlayer}'s turn`;
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement('div');
+        cell.classList.add('cell');
+        cell.addEventListener('click', handleClick, { once: true });
+        board.appendChild(cell);
+      }}
+    
+    function handleClick(e) {
+      if (!gameActive) return;
+      const cell = e.target;
+      cell.textContent = currentPlayer;
+      if (checkWin()) {
+        statusText.textContent = `🏆 ${currentPlayer} is the Winner!`;
+        gameActive = false;
+        return; }
+     
+      if ([...board.children].every(cell => cell.textContent !== '')) {
+        statusText.textContent = `🤝 It's a Draw! Try Again`;
+        gameActive = false;
+        return; }
+      currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+      statusText.textContent = `🎮 It's ${currentPlayer}'s turn`;}
+    
+    function checkWin() {
+      const cells = [...board.children];
+      const winCombos = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6] ];
+      return winCombos.some(combo => {
+        const [a, b, c] = combo;
+        return (
+          cells[a].textContent &&
+          cells[a].textContent === cells[b].textContent &&
+          cells[a].textContent === cells[c].textContent);   });    } 
+  </script>
+</body>
+</html>
